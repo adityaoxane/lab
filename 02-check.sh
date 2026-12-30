@@ -9,6 +9,7 @@ NET=lab-isolated
 BR=virbr-lab
 V="sudo virsh -c qemu:///system"
 FAILS=0
+is_active() { local i; i=$($V net-info "$1" 2>/dev/null) || return 1; grep -Eq '^Active:[[:space:]]+yes' <<<"$i"; }
 ok()   { echo "[ OK ] $*"; }
 bad()  { echo "[FAIL] $*"; FAILS=$((FAILS+1)); }
 info() { echo "[INFO] $*"; }
@@ -16,7 +17,7 @@ info() { echo "[INFO] $*"; }
 echo "== Host =="
 if [ -e /dev/kvm ]; then ok "/dev/kvm present"; else bad "/dev/kvm missing: enable VT-x/AMD-V in BIOS"; fi
 if $V list --all >/dev/null 2>&1; then ok "libvirt answers"; else bad "cannot connect to libvirt"; fi
-if id -nG | grep -qw libvirt; then ok "user is in libvirt group"; else bad "user not in libvirt group (add, then log in again)"; fi
+if grep -qw libvirt <<<"$(id -nG)"; then ok "user is in libvirt group"; else bad "user not in libvirt group (add, then log in again)"; fi
 info "RAM: $(free -h | awk '/^Mem:/{print $2" total, "$7" available"}')"
 info "Disk free on /var/lib/libvirt: $(df -h /var/lib/libvirt 2>/dev/null | awk 'NR==2{print $4}')"
 
@@ -25,7 +26,7 @@ if XML=$($V net-dumpxml "$NET" 2>/dev/null); then
   ok "$NET exists"
   if grep -q '<forward' <<<"$XML"; then bad "$NET has a <forward> element"; else ok "no route out"; fi
   if grep -q '<ip' <<<"$XML"; then bad "$NET gives the host an IP"; else ok "no host IP defined"; fi
-  if $V net-info "$NET" | grep -Eq '^Active:[[:space:]]+yes'; then ok "active"; else bad "not active"; fi
+  if is_active "$NET"; then ok "active"; else bad "not active"; fi
   if ip link show "$BR" >/dev/null 2>&1; then
     A=$(ip -o addr show dev "$BR" | awk '{print $4}' | xargs)
     if [ -z "$A" ]; then ok "$BR has no IPv4/IPv6 address"; else bad "$BR has address: $A"; fi
@@ -36,7 +37,7 @@ else
   bad "$NET not found: run 01-network.sh"
 fi
 
-if $V net-info default 2>/dev/null | grep -Eq '^Active:[[:space:]]+yes'; then
+if is_active default; then
   info "default NAT network is ON (needed to build VMs, turn off before any sample)"
 else
   info "default NAT network is off"
