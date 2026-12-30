@@ -23,7 +23,8 @@ EOF
   $V net-define "$XML"
 fi
 
-if ! $V net-info "$NET" | grep -Eq '^Active:[[:space:]]+yes'; then
+INFO=$($V net-info "$NET")
+if ! grep -Eq '^Active:[[:space:]]+yes' <<<"$INFO"; then
   $V net-start "$NET"
 fi
 $V net-autostart "$NET"
