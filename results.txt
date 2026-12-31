@@ -1,0 +1,41 @@
+santosh@op-bm-15:~/lab$ bash 03-collect.sh 172.16.0.51
+[sudo] password for santosh: 
+== Address
+2: eno1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
+    altname enp0s31f6
+    inet INT.0.160/21 brd INT.7.255 scope global eno1
+       valid_lft forever preferred_lft forever
+== Route
+INT.0.51 dev eno1 src INT.0.160 uid 1001 
+    cache 
+== DNS
+Current DNS Server: INT.0.51
+       DNS Servers: INT.0.51 INT.0.52
+== Public DNS
+Connection to 1.1.1.1 53 port [tcp/domain] succeeded!
+== Netplan
+50-cloud-init.yaml
+== Checks
+== Host ==
+[ OK ] /dev/kvm present
+[ OK ] libvirt answers
+[ OK ] user is in libvirt group
+[INFO] RAM: 15Gi total, 13Gi available
+[INFO] Disk free on /var/lib/libvirt: 428G
+== Lab network ==
+[ OK ] lab-isolated exists
+[ OK ] no route out
+[ OK ] no host IP defined
+[ OK ] active
+[ OK ] virbr-lab has no IPv4/IPv6 address
+[INFO] default NAT network is ON (needed to build VMs, turn off before any sample)
+== Internet ==
+[ OK ] HTTPS works
+== Lateral access ==
+[FAIL] INT.0.51:53 is REACHABLE
+[FAIL] INT.0.51:445 is REACHABLE
+[FAIL] INT.0.51:389 is REACHABLE
+[FAIL] INT.0.51:88 is REACHABLE
+[FAIL] INT.0.51:3389 refused: something answered, so check the firewall
+
+RESULT: 5 failure(s)
